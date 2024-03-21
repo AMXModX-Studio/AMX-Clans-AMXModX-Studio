@@ -2,18 +2,30 @@
 #include <amxmisc>
 #include <fakemeta>
 #include <sqlx>
-#include <zombieplague>
+#include <reapi>
+//#include <zombieplague>
 
 #define PLUGIN "Clans"
 #define VERSION "0.1"
 #define AUTHOR "jbengine"
 
-#define is_not_valid(%0) if(is_user_bot(%0) && is_user_hltv(%0))
+//native donate_system_get_rubles(id);
+//native donate_system_set_rubles(id, amount);
 
-#define KEYS (1<<0|1<<1|1<<2|1<<3|1<<4|1<<5|1<<6|1<<7|1<<8|1<<9)
+// {
+public plugin_natives() {
+	register_native("donate_system_get_rubles", "donate_system_get_rubles");
+	register_native("donate_system_set_rubles", "donate_system_set_rubles");
+}
 
-native donate_system_get_rubles(id);
-native donate_system_set_rubles(id, amount);
+public donate_system_get_rubles(id) {
+	return get_member(id, m_iAccount);
+}
+
+public donate_system_set_rubles(id, amount) {
+	return rg_add_account(id, amount);
+}
+// }
 
 enum _:eSQLData
 {
@@ -918,20 +930,20 @@ public @SetBalans(iClan, iMoney)
 
 public @Deposit(iPlayer, iCount)
 {
-	new iPlayerAmmo = zp_get_user_ammo_packs(iPlayer), iMoney = iCount ? 1000 : 5000;
+	new iPlayerAmmo = /*zp_get_user_ammo_packs*/get_member(iPlayer, m_iAccount), iMoney = iCount ? 1000 : 5000;
 	if(iPlayerAmmo >=iMoney)
 	{
-		zp_set_user_ammo_packs(iPlayer, iPlayerAmmo - iMoney);
+		/*zp_set_user_ammo_packs*/rg_add_account(iPlayer, iPlayerAmmo - iMoney);
 		@SetBalans(g_iPlayerData[iPlayer][CLAN_ID], @GetBalans(g_iPlayerData[iPlayer][CLAN_ID]) + iMoney);
 	}
 }
 
 public @Draw(iPlayer, iCount)
 {
-	new iPlayerAmmo = zp_get_user_ammo_packs(iPlayer), iMoney = iCount ? 1000 : 5000;
+	new iPlayerAmmo = /*zp_get_user_ammo_packs*/get_member(iPlayer, m_iAccount), iMoney = iCount ? 1000 : 5000;
 	if(@GetBalans(g_iPlayerData[iPlayer][CLAN_ID]) >= iMoney)
 	{
-		zp_set_user_ammo_packs(iPlayer, iPlayerAmmo + iMoney);
+		/*zp_set_user_ammo_packs*/rg_add_account(iPlayer, iPlayerAmmo + iMoney);
 		@SetBalans(g_iPlayerData[iPlayer][CLAN_ID], @GetBalans(g_iPlayerData[iPlayer][CLAN_ID]) - iMoney);
 	}
 }
